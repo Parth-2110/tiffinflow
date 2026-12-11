@@ -2,9 +2,11 @@
 
 **Project:** TiffinFlow – Tiffin Service Management System
 **Current Milestone:** M0 – Environment Setup & Project Skeleton
-**Current Phase:** M0.7 – Project Documentation
+**Current Phase:** M0.8 – Final Verification and Documentation Finalization
 **Repository:** `tiffinflow`
-**Default Branch:** `main`
+**Repository URL:** https://github.com/Parth-2110/tiffinflow
+**Current Branch:** `main`
+**Last Updated:** 10 December 2026
 
 ---
 
@@ -17,16 +19,20 @@ The application will provide two interfaces:
 - Customer Interface
 - Admin / Owner Dashboard
 
-Core capabilities include customer registration, daily menu management, order management, delivery tracking, monthly billing, manual payments, customer statements and kitchen reports.
+Core capabilities include customer registration, daily menu management, order management, delivery tracking, monthly billing, manual payment recording, customer statements and kitchen reports.
+
+Customers will not see prices, bills or payment information. Billing and payment management are owner-only functions.
 
 The application is being developed as a Modular Monolith.
 
 ## 2. Approved Technology Stack
 
+The following technology stack has been approved for the project. Installation and implementation status is tracked separately.
+
 ### Backend
 - Java 25
 - Spring Boot 4.2.0
-- Maven 3.9.16
+- Maven
 - Spring Web
 - Spring Data JPA / Hibernate
 - Spring Security
@@ -66,8 +72,14 @@ The application is being developed as a Modular Monolith.
 | Maven | 3.9.16 |
 | Node.js | 24.20.0 |
 | npm | 11.19.0 |
+| Spring Boot | 4.2.0 |
 | PostgreSQL | 18.7 |
+| Vite | 7.3.8 |
+| React | 19.3.1 |
+| TypeScript | 6.0.3 |
+| React Router | 8.5.4 |
 | Backend Port | 8081 |
+| Frontend Development Port | 5173 |
 | Database | `tiffinflow_db` |
 | Database User | `tiffinflow_user` |
 | Database Host | `localhost` |
@@ -78,6 +90,8 @@ The application is being developed as a Modular Monolith.
 Database credentials are supplied through the `TIFFINFLOW_DB_PASSWORD` environment variable. They must never be committed to Git.
 
 ## 4. Repository Structure
+
+Current high-level repository structure:
 
 ```text
 TiffinFlow/
@@ -90,6 +104,9 @@ TiffinFlow/
 │   └── pom.xml
 ├── frontend/
 │   ├── src/
+│   │   ├── assets/
+│   │   ├── lib/
+│   │   └── pages/
 │   ├── public/
 │   ├── package.json
 │   └── package-lock.json
@@ -101,7 +118,7 @@ TiffinFlow/
 └── LICENSE
 ```
 
-This is the initial repository structure. It will be expanded as development progresses.
+The repository structure will expand as implementation progresses.
 
 ## 5. Milestone Progress
 
@@ -113,12 +130,14 @@ This is the initial repository structure. It will be expanded as development pro
 | M0.4 – Frontend Initialization | Completed |
 | M0.5 – PostgreSQL Configuration | Completed |
 | M0.6 – Docker Preparation | Readiness checked; implementation deferred |
-| M0.7 – Project Documentation | In Progress |
-| M0.8 – Final Verification | Pending |
+| M0.7 – Project Documentation | Initial documentation committed; accuracy updates pending |
+| M0.8 – Final Verification | Verification completed; documentation and Git finalization pending |
 
-M0 is not yet complete.
+M0 remains open until documentation updates and final Git verification are completed.
 
 ## 6. Backend Progress
+
+### Completed foundation
 
 - Spring Boot backend project generated.
 - Java 25 configured.
@@ -129,8 +148,26 @@ M0 is not yet complete.
 - Initial Flyway migration created and executed.
 - Backend successfully started on port 8081.
 - Basic backend tests executed successfully.
+- Basic health endpoint implemented.
+- Initial public/protected endpoint security rules configured.
 
-### Initial Database Migration
+### Health endpoint
+
+File:
+
+`backend/src/main/java/com/tiffinflow/common/health/HealthController.java`
+
+Endpoint:
+
+`GET /api/v1/health`
+
+Verified response: HTTP 200 with application name and status `UP`.
+
+The health endpoint is publicly accessible. Other requests require authentication under the current basic security configuration.
+
+This is only an initial security foundation. JWT authentication and actual customer/admin authorization have not yet been implemented.
+
+### Initial database migration
 
 Migration file:
 
@@ -144,18 +181,58 @@ The migration creates:
 
 Flyway also maintains its own `flyway_schema_history` table.
 
-The remaining application tables will be introduced through subsequent migrations as the database design is implemented.
+The migration was verified in PostgreSQL with version 1 and success status `true`.
+
+Remaining application tables will be introduced through subsequent migrations as database design and implementation progress.
+
+### Backend verification
+
+- `mvn -B -ntp clean compile` – successful.
+- `mvn -B -ntp test` – successful.
+- Test result: 1 test, 0 failures, 0 errors, 0 skipped.
+- The basic test configuration uses an in-memory H2 database.
+- PostgreSQL migration execution was verified separately.
 
 ## 7. Frontend Progress
 
+### Completed foundation
+
 - React + Vite project generated.
 - TypeScript configured.
-- npm dependencies installed.
+- React Router installed and configured.
+- Tailwind CSS v4 installed and integrated through its Vite plugin.
+- Axios installed.
+- Central Axios client created at `src/lib/api.ts`.
+- TypeScript Vite environment definitions created at `src/vite-env.d.ts`.
+- Initial login, customer dashboard, admin dashboard and not-found placeholder pages created.
+- Application routes configured.
 - Frontend development server successfully started.
-- Initial Vite production build succeeded.
-- ESLint check succeeded.
+- Production build, lint and dependency audit verified.
 
-Further frontend architecture, routing, styling, reusable components and application layouts remain to be implemented.
+### API client
+
+File:
+
+`frontend/src/lib/api.ts`
+
+The shared Axios client currently uses:
+
+- Base URL from `VITE_API_BASE_URL`, with a local backend URL fallback.
+- Backend API prefix `/api/v1`.
+- Request timeout of 10 seconds.
+- JSON content-type header.
+
+JWT token handling and authentication interceptors remain future implementation work.
+
+### Frontend verification
+
+- `npm.cmd run build` – successful.
+- `npm.cmd run lint` – successful.
+- `npm.cmd audit` – 0 vulnerabilities.
+
+The login and dashboard pages are placeholders. Actual application functionality, reusable business components, authentication flows and API integration have not yet been implemented.
+
+An npm install-script approval warning for `esbuild` was observed during dependency installation. No manual approval has been recorded. Builds and audits completed successfully.
 
 ## 8. Database Configuration
 
@@ -174,7 +251,14 @@ Hibernate schema management is configured with:
 
 Flyway is responsible for database schema migrations.
 
-The database password is not stored in the application properties file.
+The database password is not stored directly in the application properties file.
+
+Verified:
+
+- PostgreSQL Windows service is running.
+- Application database role can connect.
+- Current database and user are correct.
+- Flyway V1 migration is recorded successfully.
 
 ## 9. Docker Strategy
 
@@ -193,17 +277,20 @@ For current development:
 
 - Meal slots: BREAKFAST, LUNCH and DINNER.
 - One menu per date and meal slot.
-- Customers do not see prices.
+- Customers do not see prices, bills or payment information.
 - One order per customer per menu.
 - The owner can stop taking orders.
 - Eligible orders can be edited or cancelled.
 - Customer comments are stored exactly as submitted.
 - Delivery statuses: NOT_DELIVERED and DELIVERED.
+- Flat number is copied onto an order as a snapshot when the order is placed.
 - Historical order prices are preserved through snapshots.
 - An order must never be billed twice.
 - Partial payments and advance payments are supported.
 - Manual payment methods: CASH, UPI and OTHER.
-- Customers can access only their own information.
+- The owner can reset a customer's PIN.
+- Customers can access only their own permitted customer and order information.
+- Billing, payment records and financial reports are restricted to the owner/admin.
 - Admin has full management access.
 
 ### V1 Exclusions
@@ -211,6 +298,7 @@ For current development:
 - No WhatsApp integration.
 - No AI features.
 - No online payment gateway.
+- No customer-facing bills or price visibility.
 
 These business rules must not be changed without discussion and approval.
 
@@ -222,39 +310,58 @@ GitHub repository:
 
 Current branch: `main`
 
-The following verified commits were created during initial setup:
+Known setup commits:
 
 - `907ce8d` – chore: initialize TiffinFlow repository
 - `f8de4e1` – feat(backend): initialize Spring Boot backend
 - `52b78f4` – feat(frontend): initialize React TypeScript frontend
 - `32a7ba9` – chore(database): configure PostgreSQL connection
 
-The initial database migration was also committed and pushed. Its commit hash has not been recorded in this document.
+The initial database migration and project documentation were also committed and pushed.
 
-Always verify the actual latest commit before recording it.
+The following branch strategy is approved:
 
-## 12. Pending Work
+- `main` – stable, verified code.
+- `develop` – integration branch for ongoing development.
+- `feature/...` – branches for individual development tasks.
 
-### Remaining M0.7
-- Create `PROJECT_STATE.md`.
-- Create `ARCHITECTURE.md`.
-- Create `BUSINESS_REQUIREMENTS.md`.
-- Create `DATABASE_DESIGN.md`.
-- Create `DECISIONS.md`.
-- Update the root `README.md`.
-- Add milestone documentation.
+The `develop` branch still needs to be created and pushed.
 
-### M0.8 – Final Verification
-- Verify Git repository and branch status.
-- Verify backend build and tests.
-- Verify backend startup.
-- Verify the health endpoint.
-- Verify frontend build and startup.
-- Verify PostgreSQL connectivity.
-- Verify Flyway migration execution.
-- Record Docker readiness and the approved deferred implementation approach.
-- Verify documentation.
-- Prepare the final M0 handoff.
+Pending M0 changes must be reviewed, committed and pushed before creating the integration branch.
+
+Always verify the actual latest commit and branch status before recording them.
+
+## 12. Remaining M0 Work
+
+### Documentation accuracy updates
+
+Review and update:
+
+- `README.md`
+- `docs/PROJECT_STATE.md`
+- `docs/ARCHITECTURE.md`
+- `docs/BUSINESS_REQUIREMENTS.md`
+- `docs/DATABASE_DESIGN.md`
+- `docs/DECISIONS.md`
+- `docs/milestones/M0_PROJECT_SETUP.md`
+
+Ensure documentation describes actual implementation status and does not present planned features as completed.
+
+### Git finalization
+
+- Review all pending changes.
+- Check staged and unstaged changes.
+- Run Git whitespace/error checks.
+- Commit and push verified changes to `main`.
+- Create and push `develop`.
+- Verify clean working tree and branch tracking.
+
+### M0 closure
+
+- Verify final documentation.
+- Record final verification results.
+- Record accepted deferred work.
+- Prepare the M1 handoff and starting instructions.
 
 ## 13. Development Workflow
 
@@ -265,8 +372,9 @@ Always verify the actual latest commit before recording it.
 - Use Conventional Commits.
 - Never commit credentials or secrets.
 - Keep this document updated whenever meaningful project progress occurs.
+- Treat committed project documentation as the shared source of truth across milestone conversations.
 
 ---
 
-**Last updated:** 10 December 2026
-**Document status:** Initial project-state record – M0.7
+**Document status:** Updated M0 project-state record.
+**M0 status:** Not yet closed.

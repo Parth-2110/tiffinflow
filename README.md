@@ -2,9 +2,11 @@
 
 **Tiffin Service Management System**
 
-TiffinFlow is a mobile-first web application designed to simplify the daily operations of a home-based tiffin service.
+TiffinFlow is a mobile-first web application being developed to simplify the daily operations of a home-based tiffin service.
 
-It replaces manual WhatsApp-based order collection and monthly billing workflows with a centralized system for menu management, customer orders, delivery tracking, billing and payment management.
+The project aims to replace manual WhatsApp-based order collection and monthly billing workflows with a centralized system for menu management, customer orders, delivery tracking, billing and payment management.
+
+**Project Status: Under Development**
 
 ## Project Overview
 
@@ -17,18 +19,22 @@ The application will provide two interfaces:
 
 The owner can continue sharing the application ordering link through the existing WhatsApp group. WhatsApp API integration is not included in V1.
 
-## Main Features
+Customer-facing prices, bills and financial information are excluded from V1.
+
+## Planned Features
 
 - Customer registration and account management.
 - Centralized catalog of main items and extras.
 - Daily menus for breakfast, lunch and dinner.
 - Customer order placement, editing and cancellation.
 - Delivery status tracking.
-- Monthly billing and arbitrary-date customer statements.
+- Monthly billing and arbitrary-date customer statements for administration.
 - Manual payments, partial payments and advance credits.
 - Daily kitchen summaries.
 - PDF and Excel reports.
 - Administrative audit history.
+
+These are planned application capabilities. They should not be considered implemented until their respective development milestones are completed.
 
 ## Technology Stack
 
@@ -66,16 +72,29 @@ REST API prefix:
 
 ```text
 TiffinFlow/
-├── backend/                 # Spring Boot backend
-├── frontend/                # React + TypeScript frontend
-├── docker/                  # Future Docker configuration
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/com/tiffinflow/
+│   │   │   └── resources/
+│   │   └── test/
+│   ├── mvnw
+│   ├── mvnw.cmd
+│   └── pom.xml
+├── frontend/
+│   ├── src/
+│   │   ├── lib/
+│   │   └── pages/
+│   ├── package.json
+│   └── vite.config.ts
+├── docker/                  # Reserved for future Docker configuration
 ├── docs/
-│   ├── milestones/          # Milestone-wise development records
-│   ├── PROJECT_STATE.md     # Current project progress
-│   ├── ARCHITECTURE.md      # System architecture
+│   ├── milestones/
+│   ├── PROJECT_STATE.md
+│   ├── ARCHITECTURE.md
 │   ├── BUSINESS_REQUIREMENTS.md
 │   ├── DATABASE_DESIGN.md
-│   └── DECISIONS.md         # Approved project decisions
+│   └── DECISIONS.md
 ├── .gitignore
 ├── README.md
 └── LICENSE
@@ -90,37 +109,57 @@ The current development environment uses:
 - Node.js 24.20.0
 - npm 11.19.0
 - PostgreSQL 18.7
-- Docker Desktop (readiness verified)
+- Docker Desktop (readiness verified; implementation deferred)
 - IntelliJ IDEA
 - Windows 11
 
 PostgreSQL currently runs locally as a Windows service.
 
-Docker implementation has deliberately been deferred until deployment preparation.
+Docker implementation has deliberately been deferred until deployment preparation. Dockerfiles and Docker Compose configuration have not yet been implemented.
 
 ## Running the Application
 
+### Prerequisites
+
+Install and configure:
+
+- Java 25
+- PostgreSQL 18
+- Node.js and npm
+
+The local PostgreSQL database and application role must be configured before starting the backend.
+
 ### Backend
 
-Open a terminal in the `backend/` directory.
+Open a PowerShell terminal in the `backend/` directory.
 
-Run:
+Set the database password as an environment variable:
 
 ```powershell
-mvn spring-boot:run
+$env:TIFFINFLOW_DB_PASSWORD = "your-local-database-password"
+```
+
+Do not commit database credentials or secrets to Git.
+
+Start the backend:
+
+```powershell
+.\mvnw.cmd spring-boot:run
 ```
 
 The backend uses port `8081`.
+
+The current health endpoint is:
+
+`http://localhost:8081/api/v1/health`
 
 Database connection configuration is stored in:
 
 `backend/src/main/resources/application.properties`
 
-Set the `TIFFINFLOW_DB_PASSWORD` environment variable before starting the backend.
-
 ### Frontend
 
-Open another terminal in the `frontend/` directory.
+Open another PowerShell terminal in the `frontend/` directory.
 
 Install dependencies:
 
@@ -131,8 +170,10 @@ npm.cmd install
 Start the development server:
 
 ```powershell
-npm.cmd run dev
+npm.cmd run dev -- --host 127.0.0.1
 ```
+
+The Vite development server will display its local URL in the terminal.
 
 Create a production build:
 
@@ -146,6 +187,8 @@ Run frontend lint checks:
 npm.cmd run lint
 ```
 
+Keep the development server terminal open while using the frontend.
+
 ## Database Migrations
 
 Flyway manages database schema changes.
@@ -157,6 +200,14 @@ Migration directory:
 The first migration creates the foundation tables:
 
 `V1__create_foundation_tables.sql`
+
+The initial migration currently creates:
+
+- `customer`
+- `admin`
+- `business_settings`
+
+The remaining application tables are planned for subsequent migrations.
 
 Hibernate is configured to validate the database schema rather than automatically modify it.
 
@@ -186,7 +237,7 @@ Hibernate is configured to validate the database schema rather than automaticall
 | M8 | Frontend Integration and Refinement | Planned |
 | M9 | Testing and Deployment Preparation | Planned |
 
-Milestone scope and sequencing will be maintained in the project documentation.
+Milestone scope and sequencing will be maintained in the project documentation. The roadmap is indicative and does not imply that planned functionality is already implemented.
 
 ## V1 Scope Exclusions
 
@@ -197,6 +248,7 @@ The following are deliberately excluded from V1:
 - AI-assisted order processing.
 - Hindi and Marathi interface.
 - Customer-visible prices and bills.
+- Customer-visible payment history, advance credits and outstanding balances.
 - Subscription management.
 - Advanced analytics.
 
@@ -205,15 +257,17 @@ The following are deliberately excluded from V1:
 - Preserve historical order and financial data.
 - Prevent duplicate orders and billing.
 - Keep customer data isolated.
+- Keep customer financial information restricted to authorized administrators.
 - Store passwords and PINs securely as hashes.
 - Use transactions for critical order and financial operations.
 - Keep secrets and credentials out of version control.
 - Document important architectural and database changes.
 - Maintain regular database backups.
+- Do not treat planned features as completed functionality.
 
 ## Repository
 
-GitHub: [https://github.com/Parth-2110/tiffinflow](https://github.com/Parth-2110/tiffinflow)
+GitHub: https://github.com/Parth-2110/tiffinflow
 
 ## License
 

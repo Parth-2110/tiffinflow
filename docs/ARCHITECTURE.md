@@ -1,5 +1,11 @@
 # TiffinFlow — System Architecture
 
+**Project:** TiffinFlow – Tiffin Service Management System
+**Architecture Style:** Modular Monolith
+**Last Updated:** 10 December 2026
+
+---
+
 ## 1. Architecture Overview
 
 TiffinFlow is designed as a **Modular Monolith** web application.
@@ -20,35 +26,36 @@ The application will initially be developed and operated locally. Docker impleme
                  CUSTOMER / ADMIN
                         |
                         v
-                Web Browser
+                  Web Browser
                         |
                         v
-          React + TypeScript Frontend
+           React + TypeScript Frontend
                         |
                         v
-               Axios API Client
-                        |
-                 HTTP / REST
-                 /api/v1/*
+                Axios API Client
                         |
                         v
-             Spring Boot Backend
-                  Java 25
-                        |
-          +-------------+-------------+
-          |             |             |
-          v             v             v
-      Customer       Menu &         Billing &
-       Module        Order          Payment
-                     Modules        Modules
-          |             |             |
-          +-------------+-------------+
+                  HTTP / REST
+                  /api/v1/*
                         |
                         v
-               Spring Data JPA
+              Spring Boot Backend
+                   Java 25
+                        |
+           +-------------+-------------+
+           |             |             |
+           v             v             v
+       Customer       Menu &         Billing &
+        Module        Order          Payment
+                      Modules        Modules
+           |             |             |
+           +-------------+-------------+
                         |
                         v
-                 PostgreSQL 18.7
+                Spring Data JPA
+                        |
+                        v
+                  PostgreSQL 18.7
 ```
 
 This diagram represents the intended application architecture. Not all modules and API endpoints have been implemented yet.
@@ -69,13 +76,15 @@ This diagram represents the intended application architecture. Not all modules a
 The frontend will provide two main interfaces:
 
 **Customer Interface**
+
 - Customer registration and login.
 - View available menus.
 - Place and manage orders.
-- View order status.
-- View personal billing and payment information.
+- View own order history and delivery status.
+- Customers cannot view item prices, order prices, bills or payment information in V1.
 
 **Admin / Owner Dashboard**
+
 - Manage customers.
 - Manage menu items and daily menus.
 - View and manage customer orders.
@@ -96,6 +105,15 @@ The following responsibilities are planned:
 - Route management through React Router.
 - Form validation and user input handling.
 - Customer and admin interface separation.
+
+**Current implementation status:**
+
+- React + Vite + TypeScript project initialized.
+- React Router configured.
+- Initial routes and placeholder pages created for login, customer dashboard, admin dashboard and not-found pages.
+- Tailwind CSS installed and configured.
+- Central Axios API client created at `frontend/src/lib/api.ts`.
+- Frontend environment variable typing configured in `frontend/src/vite-env.d.ts`.
 
 The frontend must never connect directly to the PostgreSQL database. All application data must be accessed through backend APIs.
 
@@ -164,6 +182,21 @@ com.tiffinflow
 
 These are the planned logical modules. Their implementation will happen in subsequent milestones.
 
+**Current implementation status:**
+
+The `common` package currently contains:
+
+- Basic health endpoint.
+- Initial Spring Security configuration.
+
+The health endpoint is available at:
+
+`GET /api/v1/health`
+
+It has been verified to return HTTP 200 with the application name and status `UP`.
+
+The remaining business modules and their APIs are planned for subsequent development.
+
 ### Internal Backend Flow
 
 Each feature module will generally follow this structure:
@@ -182,19 +215,23 @@ Database
 ```
 
 **Controller**
+
 - Receives HTTP requests.
 - Validates incoming request data.
 - Returns appropriate API responses.
 
 **Service**
+
 - Contains business logic.
 - Enforces business rules.
 - Coordinates database operations.
 
 **Repository**
+
 - Handles database access through Spring Data JPA.
 
 **DTO (Data Transfer Object)**
+
 - Defines the data exchanged between frontend and backend.
 - Prevents exposing database entities directly through APIs.
 
@@ -267,6 +304,7 @@ Other business tables will be introduced through subsequent migrations.
 - Use `NUMERIC` for monetary values.
 - Use Java `BigDecimal` for monetary calculations.
 - Store historical item names and prices in order-item snapshots.
+- Store the customer's flat number as an order-time snapshot.
 - Keep historical billing and payment records consistent.
 - Use database transactions for operations that must succeed or fail together.
 
@@ -291,7 +329,7 @@ Examples of planned endpoints:
 
 These are illustrative endpoint conventions. They are not implemented or finalized API contracts.
 
-The frontend will use a centralized Axios API client to communicate with backend endpoints.
+The frontend uses a centralized Axios API client at `frontend/src/lib/api.ts` to prepare communication with backend endpoints.
 
 The backend will return structured JSON responses and appropriate HTTP status codes.
 
@@ -302,12 +340,14 @@ Security is a core requirement of TiffinFlow.
 ### Planned Authentication
 
 **Customer**
+
 - Mobile number and four-digit PIN.
 - PIN stored as a BCrypt hash.
 - JWT-based authentication.
 - Login rate limiting and temporary lockout protections.
 
 **Admin**
+
 - Username and password.
 - Password stored as a secure hash.
 - JWT-based authentication.
@@ -319,9 +359,22 @@ Two primary roles are planned:
 - `CUSTOMER`
 - `ADMIN`
 
-Customers must only access their own personal information, orders, bills and payment records.
+Customers must only access their own permitted personal information and order records.
+
+Billing, payment information and financial reports are restricted to the admin / owner. Customers must never receive access to another customer's information.
 
 Admins will have access to owner-management functionality.
+
+### Current Security Implementation
+
+The backend currently has an initial Spring Security configuration:
+
+- `GET /api/v1/health` is publicly accessible.
+- Other requests require authentication under the current basic configuration.
+
+JWT authentication, customer/admin login, role-based authorization and customer data isolation are not yet implemented.
+
+The current backend is not yet a production-secured application.
 
 ### Additional Security Principles
 
@@ -333,8 +386,6 @@ Admins will have access to owner-management functionality.
 - Keep secrets outside source control.
 - Maintain audit records for important administrative operations.
 
-Authentication and authorization implementation is planned for later development. The current backend is not yet a production-secured application.
-
 ## 8. Order, Billing and Payment Architecture
 
 ### Order Management
@@ -343,8 +394,12 @@ Authentication and authorization implementation is planned for later development
 - One order is allowed per customer per menu.
 - Customers can update quantities rather than creating duplicate orders.
 - Order items preserve item name and unit-price snapshots.
-- Customer comments are stored as entered.
+- The customer's flat number is copied onto the order when it is placed. Later changes to the customer's flat number must not change historical order records.
+- Customer comments are stored exactly as entered.
 - Delivery status is tracked separately.
+- The default delivery status is `NOT_DELIVERED`.
+- The owner can stop accepting orders for a menu.
+- Customers can edit or cancel eligible orders until the order is delivered or ordering has been stopped.
 
 ### Billing
 
@@ -352,13 +407,24 @@ Authentication and authorization implementation is planned for later development
 - Previously billed orders must never be billed again.
 - Historical order prices must remain unchanged.
 - Customer statements can cover monthly or arbitrary date ranges.
+- Billing and statement functionality is restricted to the owner/admin.
 
 ### Payments
 
 - Payments are recorded manually.
 - Supported payment methods: CASH, UPI and OTHER.
 - Partial and advance payments are supported.
-- Outstanding balance is calculated as billed amount minus recorded payments.
+- Payments must retain their history.
+- Unallocated advance payments can be carried forward as customer credit.
+- Available customer credits can be adjusted against future bills.
+
+Financial calculations must distinguish between:
+
+- **Bill balance:** Billed amount minus payments allocated to that bill.
+- **Customer credit:** Unallocated advance payments available for future bills.
+- **Net amount due:** Outstanding bill balance after applicable customer credits are adjusted.
+
+The exact database allocation model for advance payments and credits will be finalized during database design.
 
 These operations will use appropriate transaction boundaries and database constraints to protect financial consistency.
 
@@ -367,15 +433,18 @@ These operations will use appropriate transaction boundaries and database constr
 The planned reporting functionality includes:
 
 **Daily Kitchen Report**
+
 - Filter by date.
 - Filter by meal slot.
 - Aggregate quantities from order items.
 - Support printing and export.
 
 **Customer Statement**
+
 - Show billed orders.
 - Show payments received.
 - Show outstanding balance.
+- Account for applicable customer credits.
 - Support selected date ranges.
 
 Planned export formats:
@@ -384,6 +453,8 @@ Planned export formats:
 - Excel
 
 The libraries for these exports will be selected and integrated during the relevant development milestone.
+
+Customer statements and financial reports are owner/admin functionality. They are not customer-facing in V1.
 
 ## 10. Runtime and Development Environment
 
@@ -435,20 +506,25 @@ The project will use the following testing technologies:
 Planned testing levels:
 
 **Unit Tests**
+
 - Test individual service methods.
 - Verify business rules.
 - Test calculations and validation logic.
 
 **Integration Tests**
+
 - Verify interaction between application components.
 - Verify database operations.
 - Test API behavior.
 
 **Database Tests**
+
 - Verify Flyway migrations.
 - Verify PostgreSQL-specific constraints and behavior.
 
-The basic Spring Boot test currently passes using an H2 in-memory test database. PostgreSQL-specific integration testing will be added as the project develops.
+The basic Spring Boot test currently passes using an H2 in-memory test database.
+
+PostgreSQL connectivity and Flyway V1 execution have also been verified separately. PostgreSQL-specific integration testing with Testcontainers will be added as the project develops.
 
 ## 12. Operational Principles
 
@@ -484,7 +560,7 @@ AI must never independently change order quantities, prices or billing calculati
 
 ---
 
-**Document Status:** Initial architecture documentation
+**Document Status:** Updated architecture documentation
 **Project:** TiffinFlow
 **Architecture Style:** Modular Monolith
 **Last Updated:** 10 December 2026

@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document describes the approved database design for TiffinFlow.
+This document describes the approved logical database design for TiffinFlow.
 
 The database will use PostgreSQL 18.7 and will be managed through Flyway migrations.
 
@@ -18,6 +18,8 @@ The design must support:
 - Administrative operations and audit history.
 
 The database must preserve historical and financial accuracy.
+
+Customer financial information must be restricted to admin/owner access. Database relationships and backend authorization must not expose bills, payments, advance credits or outstanding balances to customers.
 
 ## 2. Database Configuration
 
@@ -46,6 +48,8 @@ Database passwords must be supplied through environment variables and must never
 8. Use transactions for operations that modify related financial records.
 9. Use Flyway for all schema changes.
 10. Do not allow Hibernate to automatically modify the production schema.
+11. Preserve historical order and delivery information independently of later customer-profile changes.
+12. Restrict customer access to their own permitted operational information. Financial records are accessible only to admin users.
 
 Hibernate configuration:
 
@@ -76,13 +80,17 @@ Flyway also creates its own internal table:
 
 This is a Flyway management table, not an application business table.
 
+The approved application table list remains unchanged. Any proposed additional table must be discussed and approved before implementation.
+
 ## 5. Current Database Implementation Status
 
-The first migration has been executed successfully.
+<badge color="success">V1 migration applied and verified</badge>
+
+The first Flyway migration has been successfully applied and verified in the local PostgreSQL database.
 
 ### Existing application tables
 
-<badge color="success">Created and verified</badge>
+The following three application tables have been created and verified:
 
 - `customer`
 - `admin`
@@ -94,7 +102,7 @@ The following Flyway table also exists:
 
 ### Planned application tables
 
-The remaining nine application tables are part of the approved design but have not yet been created:
+The remaining nine application tables are part of the approved logical design but have not yet been created:
 
 - `catalog_item`
 - `item_meal_slot`
@@ -108,9 +116,13 @@ The remaining nine application tables are part of the approved design but have n
 
 They will be introduced through subsequent Flyway migrations.
 
+No future table should be treated as implemented until its migration has been created, applied and verified.
+
 ## 6. Table Design
 
-The following sections describe the responsibility and important design requirements of each table. Exact column definitions, data types, indexes and constraints for future tables will be finalized in their respective database implementation tasks.
+The following sections describe the responsibility and important design requirements of each table.
+
+Exact column definitions, data types, indexes and constraints for future tables will be finalized in their respective database implementation tasks.
 
 ### 6.1 customer
 
@@ -139,7 +151,11 @@ Important constraints:
 - Flat number cannot be blank.
 - PIN must be stored as a hash, never as plain text.
 
-**Important business rule:** Flat number is not unique. Multiple customers may share the same flat number.
+**Important business rules:**
+
+- Flat number is not unique. Multiple customers may share the same flat number.
+- Customers can update their profile information subject to application rules.
+- Changing a customer's flat number must not change the flat number already recorded on historical orders.
 
 ### 6.2 catalog_item
 
@@ -170,6 +186,8 @@ This association controls which meal slots a catalog item is eligible for.
 
 An item may be associated with one or more meal slots.
 
+Slot eligibility does not automatically mean that the item is selected for every menu in that meal slot.
+
 ### 6.4 menu
 
 **Purpose:** Represents a daily menu for a particular date and meal slot.
@@ -180,10 +198,19 @@ Important business rules:
 - A menu belongs to one supported meal slot.
 - The owner controls menu availability.
 - The owner can stop accepting orders for a menu.
+- The owner controls which catalog items are available on each menu.
 
 A unique constraint must prevent more than one menu from being created for the same date and meal slot.
 
-**Design point to finalize:** The approved table list does not include a separate `menu_item` mapping table. We must therefore explicitly decide how the database represents the catalog items selected for an individual daily menu. Slot eligibility alone does not necessarily represent an owner-selected subset. This must be resolved before implementing the menu schema, without silently adding an unapproved table.
+**Design point to finalize:**
+
+The approved table list does not include a separate `menu_item` mapping table.
+
+We must explicitly decide how the database represents the catalog items selected for an individual daily menu.
+
+The `item_meal_slot` association only identifies which meal slots a catalog item is eligible for. It does not necessarily represent the owner's selected subset for a particular date.
+
+This must be resolved before implementing the menu schema, without silently adding an unapproved table or choosing an alternative storage model without discussion.
 
 ### 6.5 orders
 
@@ -194,7 +221,7 @@ Important design requirements:
 - Each order belongs to one customer.
 - Each order belongs to one menu.
 - A customer can have only one order for a particular menu.
-- Order records must preserve the flat number at the time of ordering.
+- Order records must preserve the customer's flat number at the time of ordering.
 - Delivery status defaults to `NOT_DELIVERED`.
 - The order can be associated with a bill after billing.
 
@@ -204,6 +231,27 @@ Important constraints and invariants:
 - A unique idempotency key prevents repeated submission of the same operation.
 - `bill_id IS NULL` identifies an order that has not yet been billed.
 - Once associated with a bill, the order must not be billed again.
+
+**Flat number snapshot:**
+
+The customer's flat number at order placement must be copied onto the order.
+
+Later changes to the customer's profile flat number must not modify the flat number recorded on existing orders.
+
+**Delivery status:**
+
+The approved delivery statuses are:
+
+- `NOT_DELIVERED`
+- `DELIVERED`
+
+New orders default to `NOT_DELIVERED`.
+
+**Order editing and cancellation:**
+
+Customer editing and cancellation restrictions must be enforced by backend business logic.
+
+A customer can edit or cancel an order only while the order has not been delivered and ordering has not been stopped for its menu.
 
 ### 6.6 order_item
 
@@ -223,6 +271,8 @@ Important fields and values to preserve:
 The snapshot fields are essential.
 
 For example, if the owner changes the current price of an item, an existing order must continue to use the price recorded when that order was placed.
+
+The catalog-item reference is useful for identifying the original catalog item, but historical item name and price snapshots must remain authoritative for billing and historical reporting.
 
 Monetary values must use PostgreSQL `NUMERIC` and Java `BigDecimal`.
 
@@ -260,6 +310,8 @@ The database must also protect order-to-bill associations.
 
 Historical bill amounts must remain consistent with the underlying historical order prices and billing records.
 
+Billing records and statements are restricted to admin/owner access.
+
 ### 6.9 payment
 
 **Purpose:** Stores manual payment records and advance payment information.
@@ -283,6 +335,16 @@ Important requirements:
 A payment can exist without a bill association when it represents an unallocated advance.
 
 The design must prevent the same payment or credit from being applied more than once.
+
+**Payment allocation design requirement:**
+
+The payment design must support recording a payment independently of bill allocation.
+
+It must also preserve the history of how payment amounts and advance credits are allocated to bills, including partial allocations and future adjustments.
+
+The exact allocation model remains an open design decision. It must be finalized before implementing the payment schema. No additional table or allocation structure is approved implicitly by this requirement.
+
+Payment records, advance credits and allocation history are restricted to admin/owner access.
 
 ### 6.10 admin
 
@@ -382,7 +444,9 @@ audit_log
    +------ records important system actions
 ```
 
-The final foreign-key definitions and delete/update rules will be documented alongside the relevant migrations.
+This diagram illustrates logical relationships only.
+
+Exact cardinalities, foreign keys, payment-allocation relationships and delete/update rules will be finalized during detailed schema design.
 
 ## 8. Critical Database Invariants
 
@@ -401,6 +465,8 @@ Constraint:
 Order submission must support an idempotency key with a unique constraint.
 
 This protects against accidental duplicate submissions caused by retries.
+
+The exact idempotency-key scope, retention and uniqueness rules must be finalized during implementation.
 
 ### 8.3 Billing Protection
 
@@ -436,6 +502,8 @@ Every payment must belong to a customer.
 A payment may optionally reference a bill.
 
 Advance payments without a bill association must remain available as customer credit until allocated.
+
+The payment allocation design must ensure that no payment amount or credit is applied more than once.
 
 ## 9. Database Migration Strategy
 
@@ -479,6 +547,8 @@ Requirements:
 - Track advance credits and their allocations.
 - Use database transactions for billing and payment operations.
 - Prevent duplicate billing and duplicate credit allocation.
+- Preserve partial payment and credit-allocation history.
+- Restrict financial information to admin/owner access.
 
 ## 11. Database Backup and Recovery
 
@@ -500,12 +570,16 @@ The exact backup schedule and storage location will be finalized before producti
 The following details must be finalized before the corresponding database implementation:
 
 1. How selected catalog items are represented for each daily menu without introducing an unapproved `menu_item` table.
-2. Exact column definitions and indexes for the remaining planned tables.
-3. Detailed representation of advance-credit allocations and their history.
-4. Exact audit event structure.
-5. Foreign-key deletion and update policies.
+2. Exact column definitions, data types, indexes and constraints for the remaining planned tables.
+3. Detailed representation of advance-credit allocations, including partial allocations and their history.
+4. Whether the payment-to-bill relationship requires a separate allocation structure.
+5. Exact audit event structure and fields.
+6. Foreign-key deletion and update policies.
+7. Idempotency-key scope, retention and uniqueness rules.
 
 These items must be resolved deliberately rather than by introducing undocumented schema changes.
+
+The approved 12-table logical design remains unchanged until any proposed modification is explicitly discussed and approved.
 
 ---
 

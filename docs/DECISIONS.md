@@ -166,6 +166,7 @@ The application replaces manual WhatsApp-based order collection and monthly bill
 - A customer can have one order per menu.
 - Customers can edit or cancel their orders until the order is delivered or ordering is stopped.
 - Comments and instructions must be stored exactly as submitted.
+- The customer's flat number is copied onto the order when it is placed, preserving the delivery-address information associated with that order.
 
 ### 6.4 Delivery
 
@@ -186,6 +187,7 @@ New orders default to `NOT_DELIVERED`.
 - Unallocated credits carry forward to future bills.
 - Manual payment methods are CASH, UPI and OTHER.
 - The owner must see payment and adjustment history.
+- Payment, advance-credit and outstanding-balance information is restricted to the admin experience. Customers must not see bills, prices, payment history, credits or outstanding balances.
 
 ### 6.6 Reports
 
@@ -204,6 +206,8 @@ Kitchen summaries must calculate quantities from order-item records.
 - Customer data must be isolated between customer accounts.
 - Customers must not see other customers' information.
 - Customer-facing prices and bills are excluded from V1.
+- Customer financial information must remain admin-only.
+- Authorization and data isolation must be enforced on the server, not only through frontend visibility.
 - English is the only V1 interface language.
 - INR is the currency.
 - Asia/Kolkata is the timezone.
@@ -253,6 +257,7 @@ The following security requirements are approved:
 - JWT-based authentication will be implemented.
 - Customer and admin authorization must be enforced.
 - Customer data isolation must be maintained.
+- Customer financial information must be accessible only to authorized admin users.
 - Request validation is required.
 - Global exception handling is required.
 - Database operations must use parameterized queries through the persistence layer.
@@ -299,10 +304,14 @@ The following items remain open and must be resolved before the relevant impleme
 
 1. How individual daily menus will represent their selected catalog items without an approved `menu_item` table.
 2. The detailed database model for advance-credit allocations.
-3. The exact audit-log event structure.
-4. The final production hosting provider and deployment configuration.
-5. The backup schedule and backup storage location.
-6. Who will bear ongoing hosting costs, if any.
+3. How payment and credit allocation history will be represented and retained.
+4. The exact audit-log event structure.
+5. The final production hosting provider and deployment configuration.
+6. The backup schedule and backup storage location.
+7. Who will bear ongoing hosting costs, if any.
+8. The scope, generation and retention rules for order idempotency keys.
+9. Foreign-key deletion and update policies for the application tables.
+10. The remaining detailed schema decisions, including columns and indexes, before their respective migrations are implemented.
 
 ## 14. Change Management
 

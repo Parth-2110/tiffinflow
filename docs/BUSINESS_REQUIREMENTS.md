@@ -33,6 +33,8 @@ Customers must not be able to access another customer's information.
 
 **Important:** Customers must never see item prices, order prices, bills or billing amounts in V1.
 
+Customers must not be able to view bills, order charges, payment records, advance credits, outstanding balances or any other financial information. All billing and payment information is restricted to the admin/owner.
+
 ### 2.2 Admin / Owner
 
 The admin/owner will have management access to the application.
@@ -40,6 +42,7 @@ The admin/owner will have management access to the application.
 The owner will be able to:
 
 - Manage customer accounts.
+- Reset a customer's four-digit PIN.
 - Configure catalog items.
 - Configure meal slots for catalog items.
 - Create and manage daily menus.
@@ -83,6 +86,8 @@ The owner can deactivate a customer account.
 Before deactivation, the system must offer the owner the opportunity to generate a final statement.
 
 Deactivation must not silently remove historical orders, bills or payments.
+
+The owner must also be able to reset a customer's four-digit PIN when required.
 
 ### 3.4 Privacy and Consent
 
@@ -163,6 +168,8 @@ Business rules:
 - Duplicate orders for the same customer and menu must not be created.
 - Customers should update quantities on their existing order rather than submit duplicate orders.
 - Order details must be associated with the correct customer and menu.
+- The customer's flat number at the time of order placement must be copied onto the order as a snapshot.
+- Later changes to the customer's flat number must not change the flat number recorded on historical orders.
 
 ### 6.2 Order Editing and Cancellation
 
@@ -312,7 +319,7 @@ Reports must preserve accurate historical information.
 
 ## 11. Data Isolation and Security Requirements
 
-- Customers must only access their own data.
+- Customers must only access their own permitted data.
 - Admin users have management access.
 - Customer authentication will use mobile number and a four-digit PIN.
 - PINs must be stored as BCrypt hashes, never as plain text.
@@ -321,6 +328,8 @@ Reports must preserve accurate historical information.
 - Login attempts must be protected through rate limiting and lockout controls.
 - Backend validation and authorization must enforce business rules.
 - Sensitive credentials must never be committed to Git.
+- Financial records, including bills, payments, advance credits and outstanding balances, must only be accessible to admin users.
+- Customers must not be able to access financial records through APIs or direct requests.
 
 ## 12. Audit and Reliability Requirements
 
@@ -380,6 +389,7 @@ The following features are explicitly excluded from the initial version:
 6. Hindi and Marathi user interfaces.
 7. Customer-visible prices.
 8. Customer-facing bills.
+9. Customer access to payment records, advance credits or outstanding balances.
 
 These exclusions must not be introduced into V1 without discussing the scope change first.
 
@@ -407,6 +417,9 @@ These exclusions must not be introduced into V1 without discussing the scope cha
 | 18 | Customers can access only their own permitted information |
 | 19 | Admin has full management access |
 | 20 | V1 excludes WhatsApp, AI and online payment gateway integration |
+| 21 | Flat number is snapshotted onto each order at placement time |
+| 22 | Owner can reset a customer's four-digit PIN |
+| 23 | Billing and payment information is restricted to admin users |
 
 ---
 

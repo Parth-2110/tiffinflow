@@ -4,7 +4,7 @@
 
 **Milestone:** M0 — Project Setup and Initialization
 **Project:** TiffinFlow
-**Status:** In Progress
+**Status:** Final documentation and Git finalization in progress
 **Technology baseline:** Java 25, Spring Boot 4.2.0, PostgreSQL 18.7, React and TypeScript
 
 ### Objective
@@ -13,7 +13,7 @@ Establish the development foundation for TiffinFlow before beginning business-fe
 
 M0 covers project initialization, version control, backend and frontend scaffolding, PostgreSQL connectivity, Docker readiness and project documentation.
 
-M0 is not complete until the remaining verification tasks have been performed and documented.
+M0 is not complete until the remaining finalization tasks have been performed and documented.
 
 ## 2. M0 Task Summary
 
@@ -21,12 +21,12 @@ M0 is not complete until the remaining verification tasks have been performed an
 |---|---|---|
 | M0.1 | Project initialization and technology decisions | Completed |
 | M0.2 | Git and GitHub setup | Completed |
-| M0.3 | Backend initialization | Completed with pending verification items |
-| M0.4 | Frontend initialization | Completed with pending configuration items |
+| M0.3 | Backend initialization | Completed; business modules deferred |
+| M0.4 | Frontend initialization | Completed; feature layouts remain basic placeholders |
 | M0.5 | PostgreSQL configuration and initial migration | Completed |
 | M0.6 | Docker preparation | Readiness checked; implementation deferred by decision |
-| M0.7 | Project documentation | In Progress |
-| M0.8 | Final verification | Pending |
+| M0.7 | Project documentation | Final review and updates in progress |
+| M0.8 | Final verification | Technical checks completed; Git finalization pending |
 
 ## 3. M0.1 — Project Initialization
 
@@ -112,14 +112,25 @@ Other configuration:
 | `f8de4e1` | `feat(backend): initialize Spring Boot backend` |
 | `52b78f4` | `feat(frontend): initialize React TypeScript frontend` |
 | `32a7ba9` | `chore(database): configure PostgreSQL connection` |
+| `61f5499` | `docs: add project documentation and M0 setup record` |
 
-The commits above are verified historical commits. The exact commit hash for the initial Flyway migration was not recorded in this handoff.
+The commits above are recorded historical commits.
 
-The `develop` branch and a formal feature-branch workflow remain to be verified or established if required.
+The exact commit hash for the initial Flyway migration was not recorded in this handoff.
+
+### Branch strategy
+
+Approved strategy:
+
+- `main`: stable, verified code.
+- `develop`: integration branch for ongoing development.
+- `feature/...`: feature branches created from `develop`.
+
+The repository currently has the `main` branch. Creation and remote verification of `develop` remain pending.
 
 ## 5. M0.3 — Backend Initialization
 
-**Status:** Completed with pending verification items
+**Status:** Completed — foundation established
 
 ### Backend project
 
@@ -177,6 +188,35 @@ Test database configuration:
 
 H2 is used for basic tests. Flyway is disabled in the basic H2 test configuration.
 
+### Backend health endpoint
+
+Implemented:
+
+`backend/src/main/java/com/tiffinflow/common/health/HealthController.java`
+
+Endpoint:
+
+`GET /api/v1/health`
+
+Verified response:
+
+- HTTP status: `200 OK`
+- Application: `tiffinflow-backend`
+- Status: `UP`
+
+### Security configuration
+
+Implemented:
+
+`backend/src/main/java/com/tiffinflow/common/config/SecurityConfig.java`
+
+Current foundation behavior:
+
+- `/api/v1/health` is publicly accessible.
+- Other requests require authentication.
+
+JWT authentication and complete customer/admin authorization have not yet been implemented.
+
 ### Build and test verification
 
 Verified:
@@ -185,29 +225,35 @@ Verified:
 - Backend compilation succeeded.
 - Backend test execution succeeded.
 - One basic test passed with no failures or errors.
+- `mvn -B -ntp clean compile` succeeded.
+- `mvn -B -ntp test` succeeded.
+- Backend application started successfully from IntelliJ.
+- Health endpoint returned HTTP 200.
 
-The backend was successfully started from IntelliJ.
+The basic automated test uses an H2 in-memory database, not PostgreSQL.
 
-Verified application port:
+PostgreSQL connectivity and Flyway were separately verified during application startup.
 
-`8081`
+### Backend package structure
 
-The database connection and Flyway configuration were also exercised during startup.
+The approved business modules are:
 
-### Pending backend work
+- `common`
+- `customer`
+- `catalog`
+- `menu`
+- `order`
+- `billing`
+- `payment`
+- `admin`
 
-The following original M0 objectives have not yet been completed or verified:
+The initial `common` packages contain the health controller and security configuration.
 
-- Dedicated health endpoint.
-- Final modular package structure.
-- Explicit API health verification.
-- Complete verification of all planned backend configuration.
-
-These items must be addressed during M0.8 or explicitly carried forward with documented approval.
+The complete business-module package structure and feature implementation will be established in subsequent milestones.
 
 ## 6. M0.4 — Frontend Initialization
 
-**Status:** Completed with pending configuration items
+**Status:** Completed — initial application scaffold established
 
 ### Frontend project
 
@@ -231,28 +277,44 @@ Verified environment:
 
 PowerShell uses `npm.cmd` because of the current execution policy.
 
+### Implemented frontend foundation
+
+The following have been configured:
+
+- React Router navigation.
+- Basic routes for login, customer dashboard and admin dashboard.
+- Not-found route.
+- Tailwind CSS v4.
+- Axios dependency.
+- Central Axios API client.
+- Vite environment variable typing.
+- Basic placeholder page components.
+
+Important files:
+
+- `frontend/src/App.tsx`
+- `frontend/src/main.tsx`
+- `frontend/src/lib/api.ts`
+- `frontend/src/vite-env.d.ts`
+- `frontend/src/index.css`
+- `frontend/vite.config.ts`
+
 ### Verification
 
 Successfully verified:
 
 - npm dependency installation.
 - Vite development server startup.
-- React page served successfully in Chrome.
+- React application served successfully in Chrome.
+- Login route.
+- Customer dashboard route.
+- Admin dashboard route.
+- Invalid route and not-found page.
 - Production build.
 - ESLint checks.
+- npm audit reported zero vulnerabilities.
 
-### Pending frontend work
-
-The initial scaffold exists, but the following original M0 objectives have not yet been implemented or verified:
-
-- React Router configuration.
-- Tailwind CSS configuration.
-- Central Axios API client.
-- Reusable component structure.
-- Basic customer layout.
-- Basic admin layout.
-
-These must be assessed during M0.8 and completed or explicitly carried forward.
+The frontend currently contains initial scaffolding and placeholder pages. Full customer and admin layouts, business functionality and backend integration remain future work.
 
 ## 7. M0.5 — PostgreSQL Configuration
 
@@ -276,11 +338,11 @@ Service status was verified as Running.
 
 Database:
 
-` tiffinflow_db `
+`tiffinflow_db`
 
 Application role:
 
-` tiffinflow_user `
+`tiffinflow_user`
 
 The database is owned by the application role.
 
@@ -340,6 +402,16 @@ The three application tables were inspected in PostgreSQL.
 
 Their columns, primary keys, defaults and constraints were verified.
 
+### Database migration verification
+
+Verified:
+
+- PostgreSQL service running.
+- Application role successfully connected to `tiffinflow_db`.
+- Flyway migration version 1 recorded.
+- Migration description: `create foundation tables`.
+- Migration success: `true`.
+
 ### Database design status
 
 The approved logical design contains 12 application tables.
@@ -379,23 +451,23 @@ Docker implementation will be revisited before deployment.
 
 ## 9. M0.7 — Project Documentation
 
-**Status:** In Progress
+**Status:** Final review and updates in progress
 
-The following documentation files have been created and their opening content verified:
+The following documentation files have been created:
 
 | File | Purpose | Status |
 |---|---|---|
-| `README.md` | Project overview and development instructions | Created and verified |
-| `docs/PROJECT_STATE.md` | Current project status | Created and verified |
-| `docs/ARCHITECTURE.md` | System architecture | Created and verified |
-| `docs/BUSINESS_REQUIREMENTS.md` | Approved business requirements | Created and verified |
-| `docs/DATABASE_DESIGN.md` | Database design baseline | Created and verified |
-| `docs/DECISIONS.md` | Approved project decisions | Created and verified |
-| `docs/milestones/M0_PROJECT_SETUP.md` | M0 development record | Being created |
+| `README.md` | Project overview and development instructions | Updated; final verification pending |
+| `docs/PROJECT_STATE.md` | Current project status | Updated; final verification pending |
+| `docs/ARCHITECTURE.md` | System architecture | Updated; final verification pending |
+| `docs/BUSINESS_REQUIREMENTS.md` | Approved business requirements | Updated; final verification pending |
+| `docs/DATABASE_DESIGN.md` | Database design baseline | Updated; final verification pending |
+| `docs/DECISIONS.md` | Approved project decisions | Updated; final verification pending |
+| `docs/milestones/M0_PROJECT_SETUP.md` | M0 development record | Being updated |
 
 Documentation must continue to be maintained as implementation progresses.
 
-The files must be committed to GitHub to serve as the permanent project handoff reference.
+The final updated documentation must be reviewed, committed and pushed to GitHub to serve as the permanent project handoff reference.
 
 ## 10. Important Decisions During M0
 
@@ -409,74 +481,79 @@ The following decisions must be preserved.
 6. PostgreSQL runs locally during development.
 7. Docker implementation is deferred until deployment preparation.
 8. Customer-visible prices and bills are excluded from V1.
-9. WhatsApp API and AI features are excluded from V1.
-10. Historical order prices must be preserved.
-11. Billing must never include an order more than once.
-12. All important project decisions must be documented before changing them.
+9. Customer financial information is restricted to authorized administrators.
+10. WhatsApp API and AI features are excluded from V1.
+11. Historical order prices must be preserved.
+12. Billing must never include an order more than once.
+13. All important project decisions must be documented before changing them.
 
 ## 11. Known Issues and Pending Work
 
-The following items remain to be addressed before M0 can be closed.
+The following items remain before M0 can be closed.
 
 ### Backend
 
-- Implement or verify a dedicated health endpoint.
-- Verify its HTTP response.
-- Confirm the intended modular package structure.
-- Recheck backend build and test results during final verification.
+- The initial backend foundation is established.
+- Complete business-module packages and business functionality are deferred to subsequent milestones.
+- JWT authentication and complete authorization are not implemented yet.
+- No business APIs have been implemented yet.
 
 ### Frontend
 
-- Assess React Router configuration.
-- Assess Tailwind CSS configuration.
-- Assess Axios API client configuration.
-- Assess customer and admin layout scaffolding.
-- Recheck frontend build and lint results.
+- Initial routing, styling and API client are configured.
+- Customer and admin pages remain placeholders.
+- Business workflows and backend integration are deferred to subsequent milestones.
 
 ### Git
 
-- Verify current Git status.
+- Verify final Git status.
 - Verify the GitHub remote and push state.
-- Verify branch strategy, including whether a `develop` branch is needed.
-- Record the exact latest commit hash after documentation is committed.
+- Create and push the approved `develop` branch.
+- Verify the branch strategy.
+- Record the exact latest commit hash after final documentation is committed.
 
 ### Database
 
-- Reconfirm PostgreSQL connectivity.
-- Reconfirm the first Flyway migration.
-- Verify the current migration-history record.
+- The PostgreSQL foundation and first Flyway migration are verified.
+- Remaining application tables are planned for subsequent migrations.
 
 ### Docker
 
-- Record Docker readiness.
+- Docker readiness is verified.
+- Implementation remains deferred by user decision.
 - Do not create Dockerfiles or Compose configuration unless the user changes the approved deferral decision.
 
 ### Documentation
 
-- Finish this M0 record.
-- Update `PROJECT_STATE.md`.
-- Verify all required documentation files.
-- Commit and push documentation.
+- Complete final review of all project documentation.
+- Verify the project structure and recorded implementation status.
+- Commit and push the final documentation updates.
 
 ## 12. M0.8 — Final Verification Checklist
 
-M0 will be considered complete only after the applicable final checks have been performed and their results recorded.
+Technical verification completed:
+
+- [x] Backend build verified.
+- [x] Backend tests verified.
+- [x] Backend application startup verified.
+- [x] Health endpoint responds successfully.
+- [x] Frontend production build verified.
+- [x] Frontend development server verified.
+- [x] Frontend routes verified.
+- [x] Frontend lint verified.
+- [x] Frontend dependency audit verified.
+- [x] PostgreSQL connectivity verified.
+- [x] Flyway migration status verified.
+- [x] Docker readiness recorded; implementation remains deferred.
+
+Final project closure tasks:
 
 - [ ] Git repository and GitHub remote verified.
-- [ ] Current branch and latest commit hash recorded.
-- [ ] Working tree status verified.
-- [ ] Backend build verified.
-- [ ] Backend tests verified.
-- [ ] Backend application startup verified.
-- [ ] Health endpoint responds successfully.
-- [ ] Frontend production build verified.
-- [ ] Frontend development server verified.
-- [ ] Frontend lint verified.
-- [ ] PostgreSQL connectivity verified.
-- [ ] Flyway migration status verified.
-- [ ] Docker readiness recorded; implementation remains deferred.
-- [ ] All project documentation updated.
-- [ ] Documentation committed and pushed.
+- [ ] Final working-tree status verified.
+- [ ] Latest commit hash recorded.
+- [ ] `develop` branch created and pushed.
+- [ ] All project documentation updated and reviewed.
+- [ ] Documentation changes committed and pushed.
 - [ ] Final M0 handoff prepared.
 - [ ] M1 handoff prompt prepared.
 
@@ -491,12 +568,13 @@ M0 is complete when:
 3. Database connectivity and the initial migration are verified.
 4. Remaining M0 scope is either completed or explicitly documented as deferred with approval.
 5. Project documentation is committed to GitHub.
-6. A verified final handoff is prepared.
+6. The approved Git branch structure is established.
+7. A verified final handoff is prepared.
 
 M1 must not begin until the user explicitly confirms that M0 is complete.
 
 ---
 
-**Document Status:** M0 development record — In Progress
+**Document Status:** M0 development record — Finalization in progress
 **Project:** TiffinFlow
 **Last Updated:** 10 December 2026
