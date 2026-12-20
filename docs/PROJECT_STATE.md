@@ -2,11 +2,11 @@
 
 **Project:** TiffinFlow – Tiffin Service Management System
 **Current Milestone:** M0 – Environment Setup & Project Skeleton
-**Current Phase:** M0.8 – Final Verification and Documentation Finalization
+**Current Phase:** M0 – Technical work completed; final acceptance pending
 **Repository:** `tiffinflow`
 **Repository URL:** https://github.com/Parth-2110/tiffinflow
-**Current Branch:** `main`
-**Last Updated:** 10 December 2026
+**Current Branch:** `develop`
+**Last Updated:** 11 December 2026
 
 ---
 
@@ -130,10 +130,10 @@ The repository structure will expand as implementation progresses.
 | M0.4 – Frontend Initialization | Completed |
 | M0.5 – PostgreSQL Configuration | Completed |
 | M0.6 – Docker Preparation | Readiness checked; implementation deferred |
-| M0.7 – Project Documentation | Initial documentation committed; accuracy updates pending |
-| M0.8 – Final Verification | Verification completed; documentation and Git finalization pending |
+| M0.7 – Project Documentation | Initial documentation completed; final closure updates in progress |
+| M0.8 – Final Verification | Technical verification completed; final acceptance pending |
 
-M0 remains open until documentation updates and final Git verification are completed.
+M0 technical work is complete. Final milestone closure awaits documentation review, handoff preparation and explicit user acceptance.
 
 ## 6. Backend Progress
 
@@ -302,68 +302,92 @@ For current development:
 
 These business rules must not be changed without discussion and approval.
 
-## 11. Git and Version Control
+## 11. Git Repository and Branch Status
 
-GitHub repository:
+The private GitHub repository is:
 
 `https://github.com/Parth-2110/tiffinflow`
 
-Current branch: `main`
+The approved branch strategy is:
 
-Known setup commits:
+- `main` — stable, verified code.
+- `develop` — integration branch for ongoing development.
+- `feature/...` — branches for individual development tasks, created from `develop`.
 
-- `907ce8d` – chore: initialize TiffinFlow repository
-- `f8de4e1` – feat(backend): initialize Spring Boot backend
-- `52b78f4` – feat(frontend): initialize React TypeScript frontend
-- `32a7ba9` – chore(database): configure PostgreSQL connection
+Both `main` and `develop` have been created and pushed to GitHub.
 
-The initial database migration and project documentation were also committed and pushed.
+At the branch verification checkpoint on 11 December 2026:
 
-The following branch strategy is approved:
+- Current working branch: `develop`.
+- Local `main` tracks `origin/main`.
+- Local `develop` tracks `origin/develop`.
+- Both branches pointed to commit `fbd950a` (`docs: finalize M0 project documentation`).
+- The working tree was clean.
+- The remote branches were synchronized.
 
-- `main` – stable, verified code.
-- `develop` – integration branch for ongoing development.
-- `feature/...` – branches for individual development tasks.
+Application foundation commit:
 
-The `develop` branch still needs to be created and pushed.
+- `43baf90` — `feat: complete initial application foundation`
 
-Pending M0 changes must be reviewed, committed and pushed before creating the integration branch.
+Documentation commit:
 
-Always verify the actual latest commit and branch status before recording them.
+- `fbd950a` — `docs: finalize M0 project documentation`
 
-## 12. Remaining M0 Work
+The initial database migration was also committed and pushed earlier.
 
-### Documentation accuracy updates
+The final M0 closure documentation will be committed on `develop`. The `main` branch remains the stable M0 baseline until the next planned integration.
 
-Review and update:
+## 12. Remaining Work and Deferred Scope
 
-- `README.md`
-- `docs/PROJECT_STATE.md`
-- `docs/ARCHITECTURE.md`
-- `docs/BUSINESS_REQUIREMENTS.md`
-- `docs/DATABASE_DESIGN.md`
-- `docs/DECISIONS.md`
-- `docs/milestones/M0_PROJECT_SETUP.md`
+### M0 verification and finalization
 
-Ensure documentation describes actual implementation status and does not present planned features as completed.
+The following M0 activities have been completed:
 
-### Git finalization
+- Project documentation reviewed and updated.
+- Backend build and tests verified.
+- Frontend lint and production build verified.
+- Backend runtime and health endpoint verified.
+- PostgreSQL connectivity and Flyway V1 migration verified.
+- Docker readiness checked; implementation deferred by approved decision.
+- Application changes committed and pushed.
+- Documentation changes committed and pushed.
+- `develop` branch created, pushed and verified.
+- Working tree and remote tracking verified.
 
-- Review all pending changes.
-- Check staged and unstaged changes.
-- Run Git whitespace/error checks.
-- Commit and push verified changes to `main`.
-- Create and push `develop`.
-- Verify clean working tree and branch tracking.
+The final handoff and explicit user acceptance remain part of M0 closure.
 
-### M0 closure
+### Deferred implementation work
 
-- Verify final documentation.
-- Record final verification results.
-- Record accepted deferred work.
-- Prepare the M1 handoff and starting instructions.
+The following work belongs to subsequent milestones and is not a blocker for M0:
 
-## 13. Development Workflow
+- Complete backend business modules and APIs.
+- JWT authentication and complete authorization.
+- Customer registration and PIN-based login workflows.
+- Menu management and customer ordering.
+- Billing, payment recording and advance-credit allocation.
+- Reports and PDF/Excel exports.
+- Complete frontend customer and admin workflows.
+- Testcontainers-based integration testing.
+- Dockerfiles and Docker Compose configuration, deferred until deployment preparation.
+
+### Accepted design items still requiring future decisions
+
+- Menu-to-catalog-item selection representation.
+- Advance-credit allocation and payment allocation history.
+- Audit-log event structure.
+- Foreign-key deletion and update policies.
+- Idempotency-key scope and retention.
+- Hosting provider, backup schedule and responsibility for hosting costs.
+
+These items must be addressed in the relevant future design or implementation milestones. They must not be represented as implemented.
+
+---
+
+**Document status:** M0 technical and setup work completed; final acceptance pending.
+
+**Last Updated:** 11 December 2026
+
+## 12. Development Workflow
 
 - Work on one small task at a time.
 - Explain the purpose of each implementation step.
@@ -376,5 +400,5 @@ Ensure documentation describes actual implementation status and does not present
 
 ---
 
-**Document status:** Updated M0 project-state record.
-**M0 status:** Not yet closed.
+**Document status:** M0 technical work completed; final closure documentation in progress.
+**M0 status:** Awaiting final handoff and explicit user acceptance.

@@ -224,18 +224,18 @@ Hibernate is configured to validate the database schema rather than automaticall
 
 ## Development Roadmap
 
-| Milestone | Scope | Status |
-|---|---|---|
-| M0 | Project Setup and Initialization | In Progress |
-| M1 | Database and Backend Foundation | Planned |
-| M2 | Customer Management and Authentication | Planned |
-| M3 | Catalog and Menu Management | Planned |
-| M4 | Customer Ordering | Planned |
-| M5 | Delivery Management | Planned |
-| M6 | Billing and Payments | Planned |
-| M7 | Reports and Administration | Planned |
-| M8 | Frontend Integration and Refinement | Planned |
-| M9 | Testing and Deployment Preparation | Planned |
+| Milestone | Scope | Status    |
+|---|---|-----------|
+| M0 | Project Setup and Initialization | Completed |
+| M1 | Database and Backend Foundation | Planned   |
+| M2 | Customer Management and Authentication | Planned   |
+| M3 | Catalog and Menu Management | Planned   |
+| M4 | Customer Ordering | Planned   |
+| M5 | Delivery Management | Planned   |
+| M6 | Billing and Payments | Planned   |
+| M7 | Reports and Administration | Planned   |
+| M8 | Frontend Integration and Refinement | Planned   |
+| M9 | Testing and Deployment Preparation | Planned   |
 
 Milestone scope and sequencing will be maintained in the project documentation. The roadmap is indicative and does not imply that planned functionality is already implemented.
 

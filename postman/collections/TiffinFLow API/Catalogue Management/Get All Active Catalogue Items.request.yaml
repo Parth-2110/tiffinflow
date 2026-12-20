@@ -1,0 +1,8 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/catalog/items
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_12w2}}"
+order: 1000

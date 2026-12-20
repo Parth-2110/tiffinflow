@@ -1,0 +1,13 @@
+name: TiffinFlow Local
+values:
+  - key: baseUrl
+    value: ''
+  - key: csrfToken
+    value: ''
+  - key: adminUsername
+    value: ''
+  - key: adminPassword
+    value: ''
+  - key: customerPin
+    value: ''
+color: 0

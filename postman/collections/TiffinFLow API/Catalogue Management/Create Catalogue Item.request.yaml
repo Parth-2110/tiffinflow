@@ -1,0 +1,28 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/catalog/items
+method: POST
+headers:
+  X-XSRF-TOKEN: "{{csrfToken}}"
+  Content-Type: application/json
+body:
+  type: json
+  content: "{\r
+
+    \  \"code\": \"TEST_POHA\",\r
+
+    \  \"name\": \"Test Poha\",\r
+
+    \  \"description\": \"Temporary catalogue test item\",\r
+
+    \  \"itemKind\": \"MAIN\",\r
+
+    \  \"itemCategory\": \"BREAKFAST\",\r
+
+    \  \"unitPrice\": 40\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{json_web_token_12w2}}"
+order: 2000

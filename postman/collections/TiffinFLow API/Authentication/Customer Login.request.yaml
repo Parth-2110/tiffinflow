@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/customer/login"
+method: POST
+headers:
+  Content-Type: "\tapplication/json"
+body:
+  type: json
+  content: "{\r
+
+    \  \"mobileNumber\": \"9876543210\",\r
+
+    \  \"pin\": \"{{customerPin}}\"\r
+
+    }"
+order: 2000
