@@ -10,4 +10,8 @@ values:
     value: ''
   - key: customerPin
     value: ''
+  - key: customerAccessToken
+    secret: true
+  - key: adminAccessToken
+    secret: true
 color: 0

@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/menus"
+method: POST
+headers:
+  Content-Type: application/json
+  X-XSRF-TOKEN: "{{csrfToken}}"
+  Authorization: Bearer {{accessToken}}
+body:
+  type: json
+  content: "{\r
+
+    \    \"menuDate\": \"2026-12-22\",\r
+
+    \    \"mealSlot\": \"LUNCH\"\r
+
+    }"
+order: 1000

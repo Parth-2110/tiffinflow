@@ -41,3 +41,6 @@ desktop.ini
 *.tmp
 *.swp
 *.bak
+
+# Local Postman metadata
+.postman/

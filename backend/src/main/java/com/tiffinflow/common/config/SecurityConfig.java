@@ -4,7 +4,6 @@ package com.tiffinflow.common.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
@@ -20,8 +19,6 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
-        // Read the "role" claim from our JWT and convert it to
-        // Spring Security authorities such as ROLE_ADMIN.
         JwtGrantedAuthoritiesConverter authoritiesConverter =
                 new JwtGrantedAuthoritiesConverter();
 
@@ -35,8 +32,6 @@ public class SecurityConfig {
                 authoritiesConverter
         );
 
-        // Use a CSRF cookie so browser clients can send the token
-        // back in the X-XSRF-TOKEN request header.
         CookieCsrfTokenRepository csrfTokenRepository =
                 CookieCsrfTokenRepository.withHttpOnlyFalse();
 
@@ -57,6 +52,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.disable())
 
                 .authorizeHttpRequests(auth -> auth
+
                         .requestMatchers(
                                 "/api/v1/health",
                                 "/api/v1/auth/csrf",
@@ -64,15 +60,16 @@ public class SecurityConfig {
                                 "/api/v1/auth/admin/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout"
-
                         ).permitAll()
 
+                        // Catalogue: customers and admins can view.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/catalog/items",
                                 "/api/v1/catalog/items/*"
                         ).hasAnyRole("CUSTOMER", "ADMIN")
 
+                        // Catalogue modifications: admin only.
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/catalog/items"
@@ -86,6 +83,27 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.PATCH,
                                 "/api/v1/catalog/items/*/deactivate"
+                        ).hasRole("ADMIN")
+
+                        // Menu viewing: customers and admins.
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/menus",
+                                "/api/v1/menus/*",
+                                "/api/v1/menus/*/items"
+                        ).hasAnyRole("CUSTOMER", "ADMIN")
+
+                        // Menu creation and modifications: admin only.
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/menus",
+                                "/api/v1/menus/*/items"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/menus/*/order-acceptance",
+                                "/api/v1/menus/*/items/*/availability"
                         ).hasRole("ADMIN")
 
                         .anyRequest().authenticated()

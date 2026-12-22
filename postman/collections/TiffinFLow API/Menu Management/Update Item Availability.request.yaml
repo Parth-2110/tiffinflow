@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/menus/1/items/1/availability?available=false
+method: PATCH
+headers:
+  X-XSRF-TOKEN: " {{csrfToken}}"
+queryParams:
+  available: "false"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 4000
