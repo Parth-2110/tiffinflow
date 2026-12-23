@@ -1,4 +1,19 @@
 $kind: http-request
-url: ""
-method: GET
+url: http://localhost:8081/api/v1/menus/9999/items
+method: POST
+headers:
+  X-XSRF-TOKEN: "{{csrfToken}}"
+body:
+  type: json
+  content: "{\r
+
+    \    \"catalogItemId\": 1,\r
+
+    \    \"displayOrder\": 1\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
 order: 3000
