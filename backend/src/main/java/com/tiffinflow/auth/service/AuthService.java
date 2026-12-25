@@ -10,6 +10,8 @@ import com.tiffinflow.customer.CustomerRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.tiffinflow.auth.dto.AdminRegistrationRequest;
+import com.tiffinflow.auth.dto.AdminRegistrationResponse;
 
 @Service
 public class AuthService {
@@ -82,6 +84,29 @@ public class AuthService {
                         900
                 ),
                 refreshToken
+        );
+    }
+
+    @Transactional
+    public AdminRegistrationResponse registerAdmin(AdminRegistrationRequest request) {
+
+        String username = request.username().trim();
+
+        if (adminRepository.existsByUsername(username)) {
+            throw new AuthException("Admin username already exists");
+        }
+
+        Admin admin = new Admin();
+        admin.setUsername(username);
+        admin.setPasswordHash(passwordEncoder.encode(request.password()));
+        admin.setActive(true);
+
+        Admin savedAdmin = adminRepository.save(admin);
+
+        return new AdminRegistrationResponse(
+                savedAdmin.getId(),
+                savedAdmin.getUsername(),
+                savedAdmin.isActive()
         );
     }
 

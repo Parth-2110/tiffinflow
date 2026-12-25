@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/menus/5/items/10/availability?available=false
+method: PATCH
+queryParams:
+  available: "false"
+body:
+  type: json
+  content: "{\r\n  \"available\": false\r\n}"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 4000

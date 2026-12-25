@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/v1/auth/customer/register"
+method: POST
+headers:
+  Content-Type: application/json
+  X-XSRF-TOKEN: "{{csrfToken}}"
+body:
+  type: json
+  content: "{\r
+
+    \  \"fullName\": \"Test Customer 2\",\r
+
+    \  \"mobileNumber\": \"9955995599\",\r
+
+    \  \"pin\": \"{{customerPin}}\",\r
+
+    \  \"flatNumber\": \"TEST-202\",\r
+
+    \  \"consentAccepted\": true\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: ""
+    language: text/javascript
+order: 7000

@@ -1,0 +1,10 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/menus?date=2026-12-26
+method: GET
+queryParams:
+  date: 2026-12-26
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerAccessToken}}"
+order: 9000

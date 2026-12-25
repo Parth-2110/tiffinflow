@@ -18,6 +18,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.web.csrf.CsrfToken;
 import java.util.Map;
+import com.tiffinflow.auth.dto.CustomerRegistrationRequest;
+import com.tiffinflow.auth.dto.CustomerRegistrationResponse;
+import com.tiffinflow.auth.service.CustomerRegistrationService;
+import com.tiffinflow.auth.dto.AdminRegistrationRequest;
+import com.tiffinflow.auth.dto.AdminRegistrationResponse;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -25,6 +31,7 @@ public class AuthController {
 
     private final RefreshTokenService refreshTokenService;
     private final JwtService jwtService;
+    private final CustomerRegistrationService customerRegistrationService;
 
     private static final long REFRESH_TOKEN_MAX_AGE_SECONDS =
             30L * 24 * 60 * 60;
@@ -34,11 +41,29 @@ public class AuthController {
     public AuthController(
             AuthService authService,
             RefreshTokenService refreshTokenService,
-            JwtService jwtService
+            JwtService jwtService,
+            CustomerRegistrationService customerRegistrationService
     ) {
         this.authService = authService;
         this.refreshTokenService = refreshTokenService;
         this.jwtService = jwtService;
+        this.customerRegistrationService = customerRegistrationService;
+    }
+
+    @PostMapping("/customer/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CustomerRegistrationResponse registerCustomer(
+            @Valid @RequestBody CustomerRegistrationRequest request
+    ) {
+        return customerRegistrationService.register(request);
+    }
+
+    @PostMapping("/admin/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    public AdminRegistrationResponse registerAdmin(
+            @Valid @RequestBody AdminRegistrationRequest request) {
+
+        return authService.registerAdmin(request);
     }
 
     @PostMapping("/refresh")

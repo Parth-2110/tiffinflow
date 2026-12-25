@@ -1,0 +1,9 @@
+$kind: http-request
+description: ""
+url: http://localhost:8081/api/v1/packages/17/configuration
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 10000

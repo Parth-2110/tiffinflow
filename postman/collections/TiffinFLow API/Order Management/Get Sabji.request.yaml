@@ -1,0 +1,8 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/menus/3/sabjis
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 3000

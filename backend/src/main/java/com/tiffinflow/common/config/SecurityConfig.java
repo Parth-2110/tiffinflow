@@ -57,6 +57,7 @@ public class SecurityConfig {
                                 "/api/v1/health",
                                 "/api/v1/auth/csrf",
                                 "/api/v1/auth/customer/login",
+                                "/api/v1/auth/customer/register",
                                 "/api/v1/auth/admin/login",
                                 "/api/v1/auth/refresh",
                                 "/api/v1/auth/logout"
@@ -85,7 +86,26 @@ public class SecurityConfig {
                                 "/api/v1/catalog/items/*/deactivate"
                         ).hasRole("ADMIN")
 
-                        // Menu viewing: customers and admins.
+
+                        // Daily Sabji viewing: customers and admins.
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/menus/*/sabjis"
+                                ).hasAnyRole("CUSTOMER", "ADMIN")
+
+                        // Daily Sabji management: admin only.
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/menus/*/sabjis"
+                                ).hasRole("ADMIN")
+
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/v1/menus/*/sabjis/*"
+                                ).hasRole("ADMIN")
+
+
+                                // Menu viewing: customers and admins.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/v1/menus",
@@ -104,6 +124,22 @@ public class SecurityConfig {
                                 HttpMethod.PATCH,
                                 "/api/v1/menus/*/order-acceptance",
                                 "/api/v1/menus/*/items/*/availability"
+                        ).hasRole("ADMIN")
+
+                        // Order creation and retrieval: customers only.
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/orders"
+                        ).hasRole("CUSTOMER")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/v1/orders/**"
+                        ).hasRole("CUSTOMER")
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/auth/admin/register"
                         ).hasRole("ADMIN")
 
                         .anyRequest().authenticated()

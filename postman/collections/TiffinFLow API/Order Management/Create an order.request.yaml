@@ -1,0 +1,59 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/orders
+method: POST
+headers:
+  application: json
+body:
+  type: json
+  content: "\r
+
+    {\r
+
+    \  \"menuId\": 5,\r
+
+    \  \"idempotencyKey\": \"ORDER-M5-FULL-EXTRAS-001\",\r
+
+    \  \"items\": [\r
+
+    \    {\r
+
+    \      \"menuItemId\": 7,\r
+
+    \      \"quantity\": 1,\r
+
+    \      \"chapatiQuantity\": 3,\r
+
+    \      \"selectedSabjiId\": 6,\r
+
+    \      \"extras\": [\r
+
+    \        {\r
+
+    \          \"catalogItemId\": 47,\r
+
+    \          \"quantity\": 1\r
+
+    \        },\r
+
+    \        {\r
+
+    \          \"catalogItemId\": 46,\r
+
+    \          \"quantity\": 1\r
+
+    \        }\r
+
+    \      ]\r
+
+    \    }\r
+
+    \  ],\r
+
+    \  \"instructions\": []\r
+
+    }\r\n"
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerAccessToken}}"
+order: 1000

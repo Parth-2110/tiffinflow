@@ -14,4 +14,6 @@ values:
     secret: true
   - key: adminAccessToken
     secret: true
+  - key: customerAccessToken2
+    value: ''
 color: 0

@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/menus/3/sabjis
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"sabjiName\": \"Aloo Gobi\",\r
+
+    \  \"displayOrder\": 1\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 2000

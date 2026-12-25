@@ -1,0 +1,17 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/packages/26/calculate
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"chapatiQuantity\": -1,\r
+
+    \  \"extras\": []\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 1797355285884

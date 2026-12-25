@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/menus/5/items
+method: GET
+body:
+  type: json
+  content: ""
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerAccessToken}}"
+order: 1797355286884
