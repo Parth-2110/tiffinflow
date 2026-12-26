@@ -126,16 +126,24 @@ public class SecurityConfig {
                                 "/api/v1/menus/*/items/*/availability"
                         ).hasRole("ADMIN")
 
-                        // Order creation and retrieval: customers only.
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/orders"
-                        ).hasRole("CUSTOMER")
+                                // Order creation: customers only.
+                                .requestMatchers(
+                                        HttpMethod.POST,
+                                        "/api/v1/orders"
+                                ).hasRole("CUSTOMER")
 
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/v1/orders/**"
-                        ).hasRole("CUSTOMER")
+                                // Order cancellation: customers and admins.
+                                .requestMatchers(
+                                        HttpMethod.PATCH,
+                                        "/api/v1/orders/*/cancel"
+                                ).hasAnyRole("CUSTOMER", "ADMIN")
+
+                                // Order retrieval: customers only.
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/orders",
+                                        "/api/v1/orders/*"
+                                ).hasRole("CUSTOMER")
 
                         .requestMatchers(
                                 HttpMethod.POST,

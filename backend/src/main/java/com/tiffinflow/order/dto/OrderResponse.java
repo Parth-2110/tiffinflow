@@ -1,3 +1,4 @@
+
 package com.tiffinflow.order.dto;
 
 import java.math.BigDecimal;
@@ -14,6 +15,10 @@ public record OrderResponse(
         BigDecimal totalAmount,
         OffsetDateTime createdAt,
         List<OrderItemResponse> items,
-        List<String> instructions
+        List<String> instructions,
+        OffsetDateTime cancelledAt,
+        String cancelledByType,
+        Long cancelledById,
+        String cancellationReason
 ) {
 }

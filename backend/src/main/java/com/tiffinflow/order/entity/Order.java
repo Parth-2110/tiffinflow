@@ -1,3 +1,4 @@
+
 package com.tiffinflow.order.entity;
 
 import com.tiffinflow.customer.Customer;
@@ -42,6 +43,19 @@ public class Order {
 
     @Column(name = "idempotency_key", nullable = false, length = 100)
     private String idempotencyKey;
+
+    @Column(name = "cancelled_at")
+    private OffsetDateTime cancelledAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "cancelled_by_type", length = 20)
+    private CancellationActorType cancelledByType;
+
+    @Column(name = "cancelled_by_id")
+    private Long cancelledById;
+
+    @Column(name = "cancellation_reason", length = 500)
+    private String cancellationReason;
 
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
@@ -116,6 +130,38 @@ public class Order {
 
     public void setIdempotencyKey(String idempotencyKey) {
         this.idempotencyKey = idempotencyKey;
+    }
+
+    public OffsetDateTime getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(OffsetDateTime cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+
+    public CancellationActorType getCancelledByType() {
+        return cancelledByType;
+    }
+
+    public void setCancelledByType(CancellationActorType cancelledByType) {
+        this.cancelledByType = cancelledByType;
+    }
+
+    public Long getCancelledById() {
+        return cancelledById;
+    }
+
+    public void setCancelledById(Long cancelledById) {
+        this.cancelledById = cancelledById;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
+    }
+
+    public void setCancellationReason(String cancellationReason) {
+        this.cancellationReason = cancellationReason;
     }
 
     public OffsetDateTime getCreatedAt() {

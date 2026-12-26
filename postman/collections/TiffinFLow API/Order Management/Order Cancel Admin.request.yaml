@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/orders/14/cancel
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"reason\": \"Trying to cancel again\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 7000

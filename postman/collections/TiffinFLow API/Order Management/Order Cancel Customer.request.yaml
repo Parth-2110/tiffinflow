@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/orders/13/cancel
+method: PATCH
+body:
+  type: json
+  content: "{\r
+
+    \  \"reason\": \"Personal reason\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{customerAccessToken}}"
+order: 6000

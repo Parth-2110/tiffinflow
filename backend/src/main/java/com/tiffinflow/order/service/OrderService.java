@@ -30,6 +30,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.tiffinflow.menu.sabji.entity.DailySabji;
 import com.tiffinflow.menu.sabji.repository.DailySabjiRepository;
+import com.tiffinflow.order.entity.CancellationActorType;
+import com.tiffinflow.order.entity.DeliveryStatus;
+
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -501,6 +506,97 @@ public class OrderService {
             order.getItems().add(extraOrderItem);
         }
     }
+
+
+    @Transactional
+    public Order cancelOrder(
+            Long orderId,
+            Long actorId,
+            CancellationActorType actorType,
+            String reason
+    ) {
+        if (actorId == null || actorId <= 0 || actorType == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid authenticated user"
+            );
+        }
+
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Order not found"
+                ));
+
+        // Customers can cancel only their own orders.
+        if (actorType == CancellationActorType.CUSTOMER
+                && !order.getCustomer().getId().equals(actorId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Order not found"
+            );
+        }
+
+        // Delivered and already cancelled orders cannot be cancelled.
+        if (order.getDeliveryStatus() != DeliveryStatus.NOT_DELIVERED) {
+            throw badRequest(
+                    "This order cannot be cancelled because it is already delivered or cancelled"
+            );
+        }
+
+        // Customers must cancel before the configured meal cutoff.
+        // Admins can cancel after cutoff, but only before delivery.
+        if (actorType == CancellationActorType.CUSTOMER) {
+
+            BusinessSettings settings = businessSettingsRepository.findById(
+                    (short) 1
+            ).orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Business settings have not been configured"
+            ));
+
+            ZoneId zone = ZoneId.of(settings.getTimezone());
+
+            LocalTime cutoff = switch (order.getMenu().getMealSlot()) {
+                case BREAKFAST -> settings.getBreakfastCutoffTime();
+                case LUNCH -> settings.getLunchCutoffTime();
+                case DINNER -> settings.getDinnerCutoffTime();
+            };
+
+            if (cutoff == null) {
+                throw new ResponseStatusException(
+                        HttpStatus.SERVICE_UNAVAILABLE,
+                        "Cancellation cutoff time has not been configured"
+                );
+            }
+
+            var cutoffDateTime = order.getMenu()
+                    .getMenuDate()
+                    .atTime(cutoff)
+                    .atZone(zone);
+
+            if (!java.time.ZonedDateTime.now(zone).isBefore(cutoffDateTime)) {
+                throw badRequest(
+                        "Order cancellation is not allowed after the meal cutoff time"
+                );
+            }
+        }
+
+        if (reason != null && reason.length() > 500) {
+            throw badRequest("Cancellation reason cannot exceed 500 characters");
+        }
+
+        order.setDeliveryStatus(DeliveryStatus.CANCELLED);
+        order.setCancelledAt(OffsetDateTime.now(ZoneOffset.UTC));
+        order.setCancelledByType(actorType);
+        order.setCancelledById(actorId);
+        order.setCancellationReason(
+                reason == null || reason.isBlank() ? null : reason.trim()
+        );
+
+        return orderRepository.save(order);
+    }
+
 
     private void validateMenu(Menu menu) {
         if (!menu.isAcceptingOrders()) {
