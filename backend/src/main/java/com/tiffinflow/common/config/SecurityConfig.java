@@ -138,6 +138,17 @@ public class SecurityConfig {
                                         "/api/v1/orders/*/cancel"
                                 ).hasAnyRole("CUSTOMER", "ADMIN")
 
+                                // Order delivery confirmation: admin only.
+                                .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/v1/orders/*/deliver"
+                                ).hasRole("ADMIN")
+
+                                .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/v1/billing/**"
+                                ).hasRole("ADMIN")
+
                                 // Order retrieval: customers only.
                                 .requestMatchers(
                                         HttpMethod.GET,

@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import com.tiffinflow.order.entity.DeliveryStatus;
+import java.time.LocalDate;
 
 import java.util.List;
 import java.util.Optional;
@@ -27,4 +29,17 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT o FROM Order o JOIN FETCH o.menu WHERE o.id = :orderId")
     Optional<Order> findByIdForUpdate(@Param("orderId") Long orderId);
+
+    List<Order> findAllByDeliveryStatusAndMenuMenuDateBetween(
+            DeliveryStatus deliveryStatus,
+            LocalDate startDate,
+            LocalDate endDate
+    );
+
+    List<Order> findAllByCustomerIdAndDeliveryStatusAndMenuMenuDateBetween(
+            Long customerId,
+            DeliveryStatus deliveryStatus,
+            LocalDate startDate,
+            LocalDate endDate
+    );
 }

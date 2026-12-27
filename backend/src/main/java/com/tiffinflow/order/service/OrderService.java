@@ -32,7 +32,7 @@ import com.tiffinflow.menu.sabji.entity.DailySabji;
 import com.tiffinflow.menu.sabji.repository.DailySabjiRepository;
 import com.tiffinflow.order.entity.CancellationActorType;
 import com.tiffinflow.order.entity.DeliveryStatus;
-
+import com.tiffinflow.billing.service.BillingService;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 
@@ -60,7 +60,7 @@ public class OrderService {
     private final BusinessSettingsRepository businessSettingsRepository;
     private final EntityManager entityManager;
     private final DailySabjiRepository dailySabjiRepository;
-
+    private final BillingService billingService;
 
     public OrderService(
             OrderRepository orderRepository,
@@ -72,7 +72,8 @@ public class OrderService {
             PackagePriceCalculatorService priceCalculator,
             BusinessSettingsRepository businessSettingsRepository,
             EntityManager entityManager,
-            DailySabjiRepository dailySabjiRepository
+            DailySabjiRepository dailySabjiRepository,
+            BillingService billingService
     ) {
         this.orderRepository = orderRepository;
         this.menuRepository = menuRepository;
@@ -84,6 +85,7 @@ public class OrderService {
         this.businessSettingsRepository = businessSettingsRepository;
         this.entityManager = entityManager;
         this.dailySabjiRepository = dailySabjiRepository;
+        this.billingService = billingService;
     }
 
     @Transactional
@@ -593,6 +595,30 @@ public class OrderService {
         order.setCancellationReason(
                 reason == null || reason.isBlank() ? null : reason.trim()
         );
+
+        return orderRepository.save(order);
+    }
+
+
+    @Transactional
+    public Order markOrderAsDelivered(Long orderId) {
+
+        Order order = orderRepository.findByIdForUpdate(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Order not found"
+                ));
+
+        if (order.getDeliveryStatus() != DeliveryStatus.NOT_DELIVERED) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Only orders that have not been delivered or cancelled can be marked as delivered"
+            );
+        }
+
+        order.setDeliveryStatus(DeliveryStatus.DELIVERED);
+
+        billingService.addDeliveredOrderToBill(order);
 
         return orderRepository.save(order);
     }

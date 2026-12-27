@@ -87,6 +87,16 @@ public class OrderController {
         return toResponse(order);
     }
 
+    // Mark an order as delivered (admin only).
+    @Transactional
+    @PatchMapping("/{orderId}/deliver")
+    public OrderResponse markOrderAsDelivered(
+            @PathVariable Long orderId
+    ) {
+        Order order = orderService.markOrderAsDelivered(orderId);
+        return toResponse(order);
+    }
+
     // Retrieve one order belonging to the authenticated customer.
     @GetMapping("/{orderId}")
     @Transactional(readOnly = true)

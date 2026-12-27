@@ -1,0 +1,21 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/billing/customers/4/payments
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"amount\": 60.00,\r
+
+    \  \"paymentMethod\": \"CASH\",\r
+
+    \  \"referenceNumber\": null,\r
+
+    \  \"notes\": \"Excess payment rejection test\"\r
+
+    }"
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 2000
