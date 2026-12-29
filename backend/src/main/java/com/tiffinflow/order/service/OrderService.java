@@ -218,6 +218,7 @@ public class OrderService {
         order.getItems().add(orderItem);
     }
 
+
     private void addPackageLine(
             Order order,
             Menu menu,
@@ -230,10 +231,6 @@ public class OrderService {
             throw badRequest("Package quantity must be a whole number");
         }
 
-        if (line.chapatiQuantity() == null || line.chapatiQuantity() < 0) {
-            throw badRequest("Chapati quantity is required and cannot be negative");
-        }
-
         List<PackageComponent> components =
                 packageComponentRepository
                         .findAllByPackageCatalogItemIdOrderByIdAsc(
@@ -244,6 +241,7 @@ public class OrderService {
             throw badRequest("Package configuration is missing");
         }
 
+        // Validate optional Sabji selection.
         boolean hasSabjiSelection = components.stream()
                 .anyMatch(c -> c.getComponentType()
                         == PackageComponentType.MENU_SELECTION);
@@ -270,31 +268,50 @@ public class OrderService {
             }
 
         } else if (line.selectedSabjiId() != null) {
-
             throw badRequest("This package does not support Sabji selection");
         }
 
-        if (components.isEmpty()) {
-            throw badRequest("Package configuration is missing");
-        }
+        // Find the configured Chapati component, if one exists.
+        PackageComponent chapatiComponent = components.stream()
+                .filter(c -> c.getComponentType()
+                        == PackageComponentType.FIXED_ITEM)
+                .filter(this::isChapatiComponent)
+                .findFirst()
+                .orElse(null);
 
-        if (hasSabjiSelection) {
-            if (line.selectedSabjiId() == null) {
-                throw badRequest("Please select a Sabji for this package");
+        Integer selectedChapatiQuantity = null;
+
+        if (chapatiComponent != null) {
+
+            try {
+                int defaultQuantity =
+                        chapatiComponent.getIncludedQuantity().intValueExact();
+
+                selectedChapatiQuantity =
+                        line.chapatiQuantity() == null
+                                ? defaultQuantity
+                                : line.chapatiQuantity();
+
+            } catch (ArithmeticException ex) {
+                throw badRequest(
+                        "Configured Chapati quantity must be a whole number"
+                );
             }
 
-            // Keep your existing code here that:
-            // 1. Finds the selected Sabji.
-            // 2. Verifies it belongs to the same menu.
-            // 3. Checks that it is available.
-            // 4. Saves it as an included order item.
-        } else if (line.selectedSabjiId() != null) {
-            throw badRequest("This package does not support Sabji selection");
+            if (selectedChapatiQuantity < 1) {
+                throw badRequest("Minimum Chapati quantity must be 1");
+            }
+
+        } else if (line.chapatiQuantity() != null) {
+            throw badRequest(
+                    "This package does not contain Chapati and cannot be customized"
+            );
         }
 
+        // Calculate package price.
         PackagePriceCalculationRequest priceRequest =
                 new PackagePriceCalculationRequest(
-                        line.chapatiQuantity(),
+                        selectedChapatiQuantity,
                         line.extras() == null
                                 ? List.of()
                                 : line.extras().stream()
@@ -316,6 +333,7 @@ public class OrderService {
         BigDecimal packageUnitPrice = calculation.basePrice()
                 .add(calculation.chapatiAdjustment());
 
+        // Create the package parent order item.
         OrderItem parent = new OrderItem();
         parent.setOrder(order);
         parent.setCatalogItem(packageItem);
@@ -327,6 +345,7 @@ public class OrderService {
 
         order.getItems().add(parent);
 
+        // Save selected Sabji as a package component.
         if (selectedSabji != null) {
             addIncludedSabji(
                     order,
@@ -336,7 +355,7 @@ public class OrderService {
             );
         }
 
-
+        // Create the configured fixed components.
         for (PackageComponent component : components) {
 
             if (component.getComponentType()
@@ -344,11 +363,13 @@ public class OrderService {
                 continue;
             }
 
-            // Egg Bhurji is already represented by the combo's parent item.
-            // Do not create a duplicate included child for it.
+            // Egg Bhurji is represented by the combo parent.
+            // Avoid creating a duplicate Egg Bhurji child.
             if ("EGG_BHURJI_CHAPATI".equals(packageItem.getCode())
                     && component.getComponentCatalogItemId() == null
-                    && "Egg Bhurji".equalsIgnoreCase(component.getComponentName())) {
+                    && "Egg Bhurji".equalsIgnoreCase(
+                    component.getComponentName()
+            )) {
                 continue;
             }
 
@@ -359,17 +380,10 @@ public class OrderService {
                 continue;
             }
 
-            boolean isChapati = component.getComponentCatalogItemId() != null
-                    && catalogItemRepository.findById(
-                            component.getComponentCatalogItemId()
-                    ).map(item -> item.getName()
-                            .toLowerCase()
-                            .contains("chapati"))
-                    .orElse(false);
-
-            if (isChapati) {
+            // Use the customer's selected quantity for Chapati.
+            if (component == chapatiComponent) {
                 componentQuantity = BigDecimal.valueOf(
-                        line.chapatiQuantity()
+                        selectedChapatiQuantity
                 );
             }
 
@@ -411,8 +425,31 @@ public class OrderService {
             }
         }
 
+        // Add separately ordered extras.
         addPackageExtras(order, line, packageItem.getId());
     }
+
+
+    private boolean isChapatiComponent(PackageComponent component) {
+
+        String componentName = component.getComponentName();
+
+        if (componentName != null
+                && componentName.toLowerCase().contains("chapati")) {
+            return true;
+        }
+
+        if (component.getComponentCatalogItemId() == null) {
+            return false;
+        }
+
+        return catalogItemRepository.findById(
+                component.getComponentCatalogItemId()
+        ).map(item ->
+                item.getName().toLowerCase().contains("chapati")
+        ).orElse(false);
+    }
+
 
     private void addIncludedItem(
             Order order,

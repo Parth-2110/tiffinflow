@@ -62,25 +62,31 @@ public class PackagePriceCalculatorService {
 
         List<String> priceDetails = new ArrayList<>();
 
-        // Calculate Chapati quantity adjustment.
+        // Find the actual Chapati component.
         PackageComponent chapatiRule = components.stream()
                 .filter(c -> c.getComponentType() == PackageComponentType.FIXED_ITEM)
-                .filter(c -> c.getReductionUnitPrice() != null
-                        || c.getAdditionUnitPrice() != null)
+                .filter(this::isChapatiComponent)
                 .findFirst()
                 .orElse(null);
 
+        // Calculate Chapati quantity adjustment.
         if (chapatiRule != null) {
+
             Integer requestedQuantity = request.chapatiQuantity();
 
-            if (requestedQuantity == null || requestedQuantity < 0) {
-                throw badRequest("Valid Chapati quantity is required");
+            int selectedQuantity = requestedQuantity == null
+                    ? chapatiRule.getIncludedQuantity().intValue()
+                    : requestedQuantity;
+
+            if (selectedQuantity < 1) {
+                throw badRequest("Minimum Chapati quantity must be 1");
             }
 
-            BigDecimal difference = BigDecimal.valueOf(requestedQuantity)
+            BigDecimal difference = BigDecimal.valueOf(selectedQuantity)
                     .subtract(chapatiRule.getIncludedQuantity());
 
             if (difference.signum() < 0) {
+
                 if (chapatiRule.getReductionUnitPrice() == null) {
                     throw badRequest("Chapati reduction is not allowed");
                 }
@@ -90,6 +96,7 @@ public class PackagePriceCalculatorService {
                         .negate();
 
             } else if (difference.signum() > 0) {
+
                 if (chapatiRule.getAdditionUnitPrice() == null) {
                     throw badRequest("Chapati addition is not allowed");
                 }
@@ -99,12 +106,14 @@ public class PackagePriceCalculatorService {
             }
 
             priceDetails.add(
-                    "Chapati quantity adjustment: " + chapatiAdjustment
+                    "Chapati quantity: " + selectedQuantity
+                            + ", adjustment: " + chapatiAdjustment
             );
 
         } else if (request.chapatiQuantity() != null) {
+
             throw badRequest(
-                    "This package does not support Chapati customization"
+                    "This package does not contain Chapati and cannot be customized"
             );
         }
 
@@ -176,6 +185,26 @@ public class PackagePriceCalculatorService {
                 finalPrice,
                 priceDetails
         );
+    }
+
+    private boolean isChapatiComponent(PackageComponent component) {
+
+        String componentName = component.getComponentName();
+
+        if (componentName != null
+                && componentName.toLowerCase().contains("chapati")) {
+            return true;
+        }
+
+        if (component.getComponentCatalogItemId() == null) {
+            return false;
+        }
+
+        return catalogItemRepository.findById(
+                component.getComponentCatalogItemId()
+        ).map(item ->
+                item.getName().toLowerCase().contains("chapati")
+        ).orElse(false);
     }
 
     private ResponseStatusException badRequest(String message) {

@@ -149,6 +149,12 @@ public class SecurityConfig {
                                 "/api/v1/billing/**"
                                 ).hasRole("ADMIN")
 
+                                // Kitchen operations: admin only.
+                                .requestMatchers(
+                                "/api/v1/kitchen",
+                                "/api/v1/kitchen/**"
+                                ).hasRole("ADMIN")
+
                                 // Order retrieval: customers only.
                                 .requestMatchers(
                                         HttpMethod.GET,

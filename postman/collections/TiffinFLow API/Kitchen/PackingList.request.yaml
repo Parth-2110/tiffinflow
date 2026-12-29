@@ -1,0 +1,11 @@
+$kind: http-request
+url: http://localhost:8081/api/v1/kitchen/packing-list?date=2026-12-26&mealSlot=LUNCH
+method: GET
+queryParams:
+  date: 2026-12-26
+  mealSlot: LUNCH
+auth:
+  type: bearer
+  credentials:
+    token: "{{adminAccessToken}}"
+order: 1000
